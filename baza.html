@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoŚwiat – Baza samochodów</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#f4f7fc;font-family:Arial,sans-serif}
+header{padding:22px;background:#111827;border-bottom:1px solid #263449}
+h1 span{color:#3985ff}
+main{max-width:950px;margin:auto;padding:22px}
+p{color:#9baac0;line-height:1.6}
+.panel{background:#111827;border:1px solid #263449;border-radius:18px;padding:20px;margin:20px 0}
+label{display:block;margin:17px 0 8px;color:#b9c9e8}
+input,select{width:100%;padding:15px;border-radius:10px;background:#090d16;color:white;border:1px solid #39485e;font-size:16px}
+button{background:#3985ff;color:white;border:0;border-radius:10px;padding:15px 20px;font-size:16px;font-weight:bold;margin-top:16px;width:100%}
+button:disabled{opacity:.5}
+.car{padding:15px;border-bottom:1px solid #263449}
+.car strong{color:#66a0ff}
+.small{font-size:13px;color:#9baac0}
+#status{color:#19c7d9}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MOTO<span>ŚWIAT</span></h1>
+<p>Globalna baza marek i modeli samochodów</p>
+</header>
+
+<main>
+<h2>Wyszukiwarka samochodów</h2>
+<p>Wyszukuj producentów, modele i roczniki.</p>
+
+<div class="panel">
+
+<label>Wyszukaj markę</label>
+<input id="brandSearch" placeholder="Np. BMW, Mercedes, Toyota">
+
+<label>Marka samochodu</label>
+<select id="brand">
+<option value="">Ładowanie marek...</option>
+</select>
+
+<label>Rocznik</label>
+<select id="year"></select>
+
+<label>Wyszukaj model</label>
+<input id="modelSearch" placeholder="Np. C-Class, Golf, Civic">
+
+<button id="searchBtn" onclick="loadModels()">Pokaż modele</button>
+
+<p id="status">Łączenie z bazą danych...</p>
+</div>
+
+<div class="panel">
+<h2 id="resultTitle">Wyniki wyszukiwania</h2>
+<div id="results">Wybierz markę i rocznik.</div>
+</div>
+
+<p class="small">
+Źródło katalogu: NHTSA vPIC. Katalog nie obejmuje wszystkich
+europejskich wersji i nie gwarantuje kompletnych danych technicznych.
+</p>
+
+</main>
+
+<script>
+const API="https://vpic.nhtsa.dot.gov/api/vehicles";
+
+const brand=document.getElementById("brand");
+const year=document.getElementById("year");
+const status=document.getElementById("status");
+const results=document.getElementById("results");
+
+let makes=[];
+
+for(let y=2026;y>=1981;y--){
+ year.add(new Option(y,y));
+}
+
+year.value="2024";
+
+async function loadMakes(){
+ try{
+  status.textContent="Pobieranie marek...";
+
+  const r=await fetch(API+"/GetAllMakes?format=json");
+
+  if(!r.ok)throw Error();
+
+  const data=await r.json();
+
+  makes=data.Results||[];
+
+  makes.sort((a,b)=>
+   a.Make_Name.localeCompare(b.Make_Name)
+  );
+
+  renderMakes();
+
+  status.textContent=
+   "Załadowano "+makes.length+" pozycji katalogu marek.";
+
+ }catch(e){
+  status.textContent=
+   "Nie udało się pobrać marek. Spróbuj ponownie.";
+ }
+}
+
+function renderMakes(){
+
+ const q=document.getElementById("brandSearch")
+ .value.toLowerCase();
+
+ const filtered=makes.filter(m=>
+  m.Make_Name.toLowerCase().includes(q)
+ );
+
+ brand.innerHTML='<option value="">Wybierz markę</option>';
+
+ filtered.forEach(m=>{
+  brand.add(new Option(m.Make_Name,m.Make_Name));
+ });
+}
+
+document.getElementById("brandSearch")
+.addEventListener("input",renderMakes);
+
+async function loadModels(){
+
+ const make=brand.value;
+ const y=year.value;
+
+ if(!make){
+  status.textContent="Najpierw wybierz markę.";
+  return;
+ }
+
+ const btn=document.getElementById("searchBtn");
+
+ btn.disabled=true;
+ status.textContent="Pobieranie modeli...";
+ results.innerHTML="";
+
+ try{
+
+  const url=API+
+   "/GetModelsForMakeYear/make/"+
+   encodeURIComponent(make)+
+   "/modelyear/"+y+"?format=json";
+
+  const r=await fetch(url);
+
+  if(!r.ok)throw Error();
+
+  const data=await r.json();
+
+  let models=data.Results||[];
+
+  if(!models.length){
+
+   const fallback=await fetch(
+    API+"/GetModelsForMake/"+
+    encodeURIComponent(make)+"?format=json"
+   );
+
+   if(!fallback.ok)throw Error();
+
+   const backup=await fallback.json();
+
+   models=backup.Results||[];
+
+   status.textContent=
+    "Brak wyników dla wybranego rocznika. Pokazano modele ogólne.";
+
+  }else{
+
+   status.textContent=
+    "Znaleziono "+models.length+" modeli.";
+
+  }
+
+  const query=document.getElementById("modelSearch")
+  .value.toLowerCase();
+
+  models=models.filter(m=>
+   (m.Model_Name||"").toLowerCase().includes(query)
+  );
+
+  models.sort((a,b)=>
+   a.Model_Name.localeCompare(b.Model_Name)
+  );
+
+  document.getElementById("resultTitle").textContent=
+   make+" – "+y;
+
+  if(!models.length){
+
+   results.textContent="Nie znaleziono modeli.";
+
+  }else{
+
+   results.innerHTML=models.map((m,i)=>
+    '<div class="car"><strong>'+
+    (i+1)+'. '+escapeHTML(m.Model_Name)+
+    '</strong><p class="small">'+
+    escapeHTML(make)+
+    ' · katalog NHTSA</p></div>'
+   ).join("");
+
+  }
+
+ }catch(e){
+
+  status.textContent=
+   "Błąd pobierania danych. Spróbuj ponownie później.";
+
+  results.textContent="Nie udało się pobrać modeli.";
+
+ }finally{
+
+  btn.disabled=false;
+
+ }
+}
+
+function escapeHTML(s){
+
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+
+}
+
+document.getElementById("modelSearch")
+.addEventListener("input",()=>{
+ if(brand.value)loadModels();
+});
+
+loadMakes();
+
+</script>
+</body>
+</html>
