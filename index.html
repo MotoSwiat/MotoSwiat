@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d16">
+<title>MotoŚwiat – Portal Motoryzacyjny</title>
+<style>
+:root {
+  --bg:#090d16;
+  --panel:#111827;
+  --panel2:#172235;
+  --line:#263449;
+  --text:#f4f7fc;
+  --muted:#9baac0;
+  --blue:#3985ff;
+  --cyan:#19c7d9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+header{
+  position:sticky;top:0;z-index:10;
+  background:#090d16ed;backdrop-filter:blur(15px);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  max-width:1200px;margin:auto;padding:17px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+nav{display:flex;gap:22px;align-items:center}
+nav a{font-size:14px;color:var(--muted)}
+nav a:hover{color:white}
+.btn{
+  border:0;border-radius:10px;padding:12px 18px;
+  background:var(--blue);color:white;font-weight:700;
+  cursor:pointer;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line)}
+.container{max-width:1200px;margin:auto;padding:0 22px}
+.hero{
+  padding:75px 0 55px;
+  background:radial-gradient(ellipse at 75% 15%,#183c7055,transparent 45%);
+}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.04;margin:18px 0}
+h1 span{color:var(--blue)}
+.hero p{color:var(--muted);font-size:18px;line-height:1.7;max-width:650px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:45px;max-width:650px}
+.stat{background:#111827aa;border:1px solid var(--line);padding:17px;border-radius:13px}
+.stat strong{display:block;font-size:23px}
+.stat small{color:var(--muted)}
+section{padding:55px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}
+.section-head h2{font-size:30px;margin:8px 0}
+.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:17px;padding:20px;min-width:0;
+}
+.car-visual{
+  height:145px;border-radius:12px;
+  background:linear-gradient(135deg,#203b60,#101b2c);
+  display:flex;align-items:center;justify-content:center;
+  font-size:65px;margin-bottom:17px;
+}
+.car-card h3{margin:5px 0 8px;font-size:21px}
+.car-card p{color:var(--muted);font-size:13px}
+.specs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:18px 0}
+.spec{background:var(--panel2);padding:10px;border-radius:9px}
+.spec small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.spec strong{font-size:14px}
+.car-card .btn{width:100%}
+.searchbar{
+  width:100%;background:var(--panel);color:white;
+  border:1px solid var(--line);border-radius:11px;
+  padding:14px;margin-bottom:20px;outline:none;
+}
+.searchbar:focus,input:focus,select:focus{border-color:var(--blue)}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+label{display:block;color:var(--muted);font-size:13px;margin:15px 0 7px}
+input,select{
+  width:100%;padding:13px;border-radius:9px;
+  background:#0b1220;color:white;border:1px solid var(--line);
+  outline:none;
+}
+.result{
+  margin-top:17px;padding:17px;border-radius:12px;
+  background:#10294a;border:1px solid #28558c;
+}
+.result strong{font-size:25px;color:#65a5ff}
+.result p{color:#c3d6f1;margin:7px 0 0}
+.compare-table{width:100%;border-collapse:collapse;margin-top:20px}
+.compare-table td,.compare-table th{
+  padding:13px;text-align:left;border-bottom:1px solid var(--line);
+}
+.compare-table th{color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-size:13px}
+footer .logo{color:white;margin-bottom:10px}
+.empty{color:var(--muted);padding:20px 0}
+.mobile-menu{display:none}
+@media(max-width:750px){
+  nav{display:none}
+  .grid{grid-template-columns:1fr}
+  .tools-grid{grid-template-columns:1fr}
+  .hero{padding-top:48px}
+  .stats{gap:7px}
+  .stat{padding:12px}
+  .stat strong{font-size:18px}
+  .section-head{align-items:start;flex-direction:column}
+  .compare-table td,.compare-table th{padding:10px 6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="nav">
+  <a class="logo" href="#">MOTO<span>ŚWIAT</span></a>
+  <nav>
+    <a href="#auta">Samochody</a>
+    <a href="#porownaj">Porównywarka</a>
+    <a href="#kalkulatory">Kalkulatory</a>
+    <a href="#onas">O portalu</a>
+  </nav>
+  <a class="btn" href="#porownaj">Porównaj auta</a>
+</div>
+</header>
+
+<main>
+<div class="hero">
+<div class="container">
+  <div class="eyebrow">TWÓJ ŚWIAT MOTORYZACJI</div>
+  <h1>Wybieraj mądrze.<br><span>Jedź dalej.</span></h1>
+  <p>
+    Odkrywaj samochody, porównuj osiągi, sprawdzaj koszty
+    utrzymania i znajdź auto idealnie dopasowane do siebie.
+  </p>
+  <div class="hero-actions">
+    <a class="btn" href="#auta">Odkryj samochody →</a>
+    <a class="btn secondary" href="#kalkulatory">Oblicz koszty</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>24/7</strong><small>Dostęp do portalu</small></div>
+    <div class="stat"><strong>2 auta</strong><small>Jedno porównanie</small></div>
+    <div class="stat"><strong>0 zł</strong><small>Dostęp do narzędzi</small></div>
+  </div>
+</div>
+</div>
+
+<section id="auta">
+<div class="container">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">BAZA SAMOCHODÓW</div>
+      <h2>Odkryj samochody</h2>
+      <p>Przeglądaj przykładowe modele i ich parametry.</p>
+    </div>
+  </div>
+  <input class="searchbar" id="search" placeholder="🔍 Szukaj marki lub modelu...">
+  <div class="grid" id="carList"></div>
+</div>
+</section>
+
+<section id="porownaj">
+<div class="container">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">PORÓWNYWARKA</div>
+      <h2>Porównaj dwa samochody</h2>
+      <p>Sprawdź, który model ma lepsze parametry.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tools-grid">
+      <div>
+        <label>Pierwszy samochód</label>
+        <select id="car1"></select>
+      </div>
+      <div>
+        <label>Drugi samochód</label>
+        <select id="car2"></select>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:20px" onclick="compare()">Porównaj samochody</button>
+    <div id="comparison"></div>
+  </div>
+</div>
+</section>
+
+<section id="kalkulatory">
+<div class="container">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">PRAKTYCZNE NARZĘDZIA</div>
+      <h2>Kalkulatory motoryzacyjne</h2>
+      <p>Oblicz wydatki związane z jazdą samochodem.</p>
+    </div>
+  </div>
+  <div class="tools-grid">
+    <div class="card">
+      <h3>⛽ Kalkulator spalania</h3>
+      <label>Przejechany dystans (km)</label>
+      <input type="number" id="distance" placeholder="Np. 500">
+      <label>Zużyte paliwo (litry)</label>
+      <input type="number" id="litres" placeholder="Np. 35">
+      <label>Cena paliwa za litr (zł)</label>
+      <input type="number" id="fuelPrice" value="6.50" step="0.01">
+      <button class="btn" style="margin-top:18px" onclick="fuelCalc()">Oblicz spalanie</button>
+      <div id="fuelResult"></div>
+    </div>
+    <div class="card">
+      <h3>💰 Koszt podróży</h3>
+      <label>Długość trasy (km)</label>
+      <input type="number" id="tripDistance" placeholder="Np. 300">
+      <label>Średnie spalanie (l/100 km)</label>
+      <input type="number" id="tripBurn" placeholder="Np. 7.5" step="0.1">
+      <label>Cena paliwa (zł/l)</label>
+      <input type="number" id="tripPrice" value="6.50" step="0.01">
+      <button class="btn" style="margin-top:18px" onclick="tripCalc()">Oblicz koszt podróży</button>
+      <div id="tripResult"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="onas">
+<div class="container">
+  <div class="card">
+    <div class="eyebrow">POZNAJ MOTOŚWIAT</div>
+    <h2>Motoryzacja w jednym miejscu.</h2>
+    <p style="color:var(--muted);line-height:1.8">
+      MotoŚwiat to projekt nowoczesnego portalu motoryzacyjnego.
+      Naszym celem jest ułatwienie wyboru samochodu poprzez
+      porównania, dane techniczne i praktyczne kalkulatory.
+    </p>
+  </div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+  <div class="logo">MOTO<span style="color:#3985ff">ŚWIAT</span></div>
+  <p>© 2026 MotoŚwiat. Portal motoryzacyjny.</p>
+  <p>Dane samochodów w tej wersji są przykładowe i służą demonstracji funkcji.</p>
+</div>
+</footer>
+
+<script>
+const cars = [
+ {id:1,brand:"Mercedes-Benz",model:"C300 W205",year:2018,power:245,engine:"2.0 benzyna",fuel:8.2,price:105000,emoji:"🚘"},
+ {id:2,brand:"BMW",model:"330i G20",year:2019,power:258,engine:"2.0 benzyna",fuel:7.5,price:125000,emoji:"🚙"},
+ {id:3,brand:"Audi",model:"A4 B9",year:2018,power:190,engine:"2.0 TFSI",fuel:7.1,price:95000,emoji:"🚗"},
+ {id:4,brand:"Volkswagen",model:"Golf GTI",year:2020,power:245,engine:"2.0 TSI",fuel:7.4,price:115000,emoji:"🏎️"},
+ {id:5,brand:"Honda",model:"Civic",year:2022,power:182,engine:"1.5 turbo",fuel:6.8,price:110000,emoji:"🚗"},
+ {id:6,brand:"Opel",model:"Astra K",year:2018,power:200,engine:"1.6 Turbo",fuel:7.2,price:65000,emoji:"🚙"}
+];
+
+const money = n => new Intl.NumberFormat("pl-PL").format(n)+" zł";
+
+function renderCars(list=cars){
+ const root=document.getElementById("carList");
+ root.innerHTML=list.length ? list.map(c=>`
+ <article class="card car-card">
+  <div class="car-visual">${c.emoji}</div>
+  <div class="eyebrow">${c.brand}</div>
+  <h3>${c.model}</h3>
+  <p>Rocznik ${c.year} · ${c.engine}</p>
+  <div class="specs">
+   <div class="spec"><small>MOC</small><strong>${c.power} KM</strong></div>
+   <div class="spec"><small>SPALANIE</small><strong>${c.fuel} l/100 km</strong></div>
+  </div>
+  <p>Cena orientacyjna: <strong style="color:white">${money(c.price)}</strong></p>
+  <button class="btn" onclick="selectCar(${c.id})">Porównaj ten model</button>
+ </article>`).join("") : '<p class="empty">Nie znaleziono samochodu.</p>';
+}
+renderCars();
+
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ renderCars(cars.filter(c=>(c.brand+" "+c.model+" "+c.year).toLowerCase().includes(q)));
+});
+
+function fillSelects(){
+ ["car1","car2"].forEach(id=>{
+  document.getElementById(id).innerHTML=cars.map(c=>
+   `<option value="${c.id}">${c.brand} ${c.model}</option>`).join("");
+ });
+ document.getElementById("car2").selectedIndex=1;
+}
+fillSelects();
+
+function selectCar(id){
+ document.getElementById("car1").value=id;
+ document.getElementById("porownaj").scrollIntoView();
+ compare();
+}
+
+function compare(){
+ const a=cars.find(c=>c.id==document.getElementById("car1").value);
+ const b=cars.find(c=>c.id==document.getElementById("car2").value);
+ if(a.id===b.id){
+  document.getElementById("comparison").innerHTML='<p class="empty">Wybierz dwa różne samochody.</p>';
+  return;
+ }
+ const rows=[
+  ["Rocznik","year",""],
+  ["Silnik","engine",""],
+  ["Moc","power"," KM"],
+  ["Spalanie","fuel"," l/100 km"],
+  ["Cena orientacyjna","price"," zł"]
+ ];
+ document.getElementById("comparison").innerHTML=`
+ <table class="compare-table">
+ <tr><th>Parametr</th><th>${a.brand} ${a.model}</th><th>${b.brand} ${b.model}</th></tr>
+ ${rows.map(r=>`<tr><td>${r[0]}</td><td>${a[r[1]]}${r[2]}</td><td>${b[r[1]]}${r[2]}</td></tr>`).join("")}
+ </table>`;
+}
+
+function fuelCalc(){
+ const d=+document.getElementById("distance").value;
+ const l=+document.getElementById("litres").value;
+ const p=+document.getElementById("fuelPrice").value;
+ const out=document.getElementById("fuelResult");
+ if(d<=0||l<=0||p<=0){out.innerHTML='<p class="empty">Wpisz poprawne wartości.</p>';return;}
+ const burn=l/d*100;
+ out.innerHTML=`<div class="result"><strong>${burn.toFixed(2)} l/100 km</strong><p>Koszt paliwa: ${money(l*p)}</p></div>`;
+}
+
+function tripCalc(){
+ const d=+document.getElementById("tripDistance").value;
+ const b=+document.getElementById("tripBurn").value;
+ const p=+document.getElementById("tripPrice").value;
+ const out=document.getElementById("tripResult");
+ if(d<=0||b<=0||p<=0){out.innerHTML='<p class="empty">Wpisz poprawne wartości.</p>';return;}
+ const litres=d*b/100;
+ out.innerHTML=`<div class="result"><strong>${money(litres*p)}</strong><p>Potrzebne paliwo: ${litres.toFixed(2)} l</p></div>`;
+}
+</script>
+</body>
+</html>
